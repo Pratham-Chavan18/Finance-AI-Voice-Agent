@@ -1,0 +1,161 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "verify_customer",
+      "description": "Authenticates the customer identity before any debt, loan EMI, or sensitive financial information is disclosed. Must be invoked early in the call.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "account_id": {
+            "type": "string",
+            "description": "The unique Kapture Finance account identifier for the customer (e.g., ACC_101, ACC-88392)."
+          },
+          "verification_code": {
+            "type": "string",
+            "description": "The 4-digit verification code or birth year provided by the customer for identity validation."
+          }
+        },
+        "required": [
+          "account_id",
+          "verification_code"
+        ]
+      }
+    },
+    "server": {
+      "url": "https://fragile-pulsate-baking.ngrok-free.dev"
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "log_promise_to_pay",
+      "description": "Records a formal Promise to Pay (PTP) commitment with a specific future repayment date and amount agreed by the customer.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "account_id": {
+            "type": "string",
+            "description": "The unique Kapture Finance account identifier."
+          },
+          "ptp_date": {
+            "type": "string",
+            "description": "The agreed repayment date formatted as YYYY-MM-DD."
+          },
+          "amount": {
+            "type": "number",
+            "description": "The agreed repayment amount in INR (e.g., 8499)."
+          }
+        },
+        "required": [
+          "account_id",
+          "ptp_date",
+          "amount"
+        ]
+      }
+    },
+    "server": {
+      "url": "https://fragile-pulsate-baking.ngrok-free.dev"
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "send_payment_link",
+      "description": "Generates and prepares a secure demo payment link for the customer across the requested communication channel (SMS, WhatsApp, or BOTH).",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "account_id": {
+            "type": "string",
+            "description": "The unique Kapture Finance account identifier."
+          },
+          "channel": {
+            "type": "string",
+            "description": "The delivery channel requested by the customer for receiving the payment link.",
+            "enum": [
+              "SMS",
+              "WhatsApp",
+              "BOTH"
+            ]
+          }
+        },
+        "required": [
+          "account_id",
+          "channel"
+        ]
+      }
+    },
+    "server": {
+      "url": "https://fragile-pulsate-baking.ngrok-free.dev"
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "escalate_to_agent",
+      "description": "Creates an escalation ticket and initiates a handoff to a human collections specialist or supervisor when the issue exceeds voicebot authority (e.g. severe financial hardship, dispute, or customer request).",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "account_id": {
+            "type": "string",
+            "description": "The unique Kapture Finance account identifier."
+          },
+          "reason": {
+            "type": "string",
+            "description": "The specific reason for escalating the call to a human representative."
+          }
+        },
+        "required": [
+          "account_id",
+          "reason"
+        ]
+      }
+    },
+    "server": {
+      "url": "https://fragile-pulsate-baking.ngrok-free.dev"
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "mark_disposition",
+      "description": "Records the final operational outcome and status of the collections call along with contextual notes and a timestamp.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "account_id": {
+            "type": "string",
+            "description": "The unique Kapture Finance account identifier."
+          },
+          "status": {
+            "type": "string",
+            "description": "The final call disposition status code.",
+            "enum": [
+              "PTP_AGREED",
+              "ALREADY_PAID",
+              "DISPUTED",
+              "HARDSHIP_ESCALATED",
+              "WRONG_PERSON",
+              "DO_NOT_CALL",
+              "NO_RESPONSE"
+            ]
+          },
+          "notes": {
+            "type": "string",
+            "description": "Additional notes, summary details, or reasons explaining the disposition."
+          }
+        },
+        "required": [
+          "account_id",
+          "status",
+          "notes"
+        ]
+      }
+    },
+    "server": {
+      "url": "https://fragile-pulsate-baking.ngrok-free.dev"
+    }
+  }
+]
