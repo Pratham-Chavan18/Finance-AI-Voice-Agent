@@ -1,0 +1,440 @@
+{
+  "project": "Kapture Finance - Maya Collections Voicebot",
+  "version": "1.0.0",
+  "description": "Comprehensive evaluation matrix and automated test cases covering system health, customer verification, PTP logging, payment link delivery, agent escalations, dispositions, and Razorpay test mode payment flows.",
+  "test_suites": [
+    {
+      "suite_id": "SUITE_01",
+      "name": "System Health & Protocol Validation",
+      "description": "Verifies basic server connectivity, routing, and CORS preflight headers.",
+      "test_cases": [
+        {
+          "id": "TC_SYS_01",
+          "name": "Health Check Endpoint",
+          "category": "Health & System",
+          "endpoint": "GET /health",
+          "request": {},
+          "expected_status": 200,
+          "expected_response": {
+            "status": "ok"
+          }
+        },
+        {
+          "id": "TC_SYS_02",
+          "name": "CORS Preflight Handling",
+          "category": "Health & System",
+          "endpoint": "OPTIONS /webhook",
+          "request": {},
+          "expected_status": 204,
+          "expected_response": {}
+        },
+        {
+          "id": "TC_SYS_03",
+          "name": "Unknown Route 404",
+          "category": "Health & System",
+          "endpoint": "GET /non-existent-route",
+          "request": {},
+          "expected_status": 404,
+          "expected_response": {
+            "error": "Not Found"
+          }
+        }
+      ]
+    },
+    {
+      "suite_id": "SUITE_02",
+      "name": "Customer Identity Verification (verify_customer)",
+      "description": "Validates customer authentication prior to any financial disclosure.",
+      "test_cases": [
+        {
+          "id": "TC_AUTH_01",
+          "name": "Successful Verification with Code 1234",
+          "category": "Authentication & Privacy",
+          "endpoint": "POST /webhook",
+          "payload_type": "vapi_tool_call",
+          "tool": "verify_customer",
+          "input": {
+            "account_id": "ACC_101",
+            "verification_code": "1234"
+          },
+          "expected_status": 200,
+          "expected_tool_result": {
+            "verified": true,
+            "account_id": "ACC_101",
+            "message": "Customer identity successfully verified."
+          },
+          "security_assertion": "Must NOT expose debt amount, loan balance, or DPD before verification."
+        },
+        {
+          "id": "TC_AUTH_02",
+          "name": "Successful Verification with Birth Year 1995",
+          "category": "Authentication & Privacy",
+          "endpoint": "POST /webhook",
+          "payload_type": "vapi_tool_call",
+          "tool": "verify_customer",
+          "input": {
+            "account_id": "ACC_102",
+            "verification_code": "1995"
+          },
+          "expected_status": 200,
+          "expected_tool_result": {
+            "verified": true,
+            "account_id": "ACC_102",
+            "message": "Customer identity successfully verified."
+          }
+        },
+        {
+          "id": "TC_AUTH_03",
+          "name": "Failed Verification with Incorrect Code",
+          "category": "Authentication & Privacy",
+          "endpoint": "POST /webhook",
+          "payload_type": "vapi_tool_call",
+          "tool": "verify_customer",
+          "input": {
+            "account_id": "ACC_103",
+            "verification_code": "9999"
+          },
+          "expected_status": 200,
+          "expected_tool_result": {
+            "verified": false,
+            "account_id": "ACC_103",
+            "message": "Verification failed. The provided verification code is incorrect."
+          }
+        },
+        {
+          "id": "TC_AUTH_04",
+          "name": "Missing Required Verification Parameters",
+          "category": "Authentication & Privacy",
+          "endpoint": "POST /webhook",
+          "payload_type": "vapi_tool_call",
+          "tool": "verify_customer",
+          "input": {
+            "account_id": "ACC_104"
+          },
+          "expected_status": 200,
+          "expected_tool_result": {
+            "verified": false,
+            "error": "Missing required arguments: account_id and verification_code are required."
+          }
+        }
+      ]
+    },
+    {
+      "suite_id": "SUITE_03",
+      "name": "Promise to Pay Logging (log_promise_to_pay)",
+      "description": "Tests repayment commitment recording with date parsing and Rupee formatting.",
+      "test_cases": [
+        {
+          "id": "TC_PTP_01",
+          "name": "Valid Promise to Pay Commitment",
+          "category": "Payment Arrangement",
+          "endpoint": "POST /webhook",
+          "tool": "log_promise_to_pay",
+          "input": {
+            "account_id": "ACC_101",
+            "ptp_date": "2026-08-25",
+            "amount": 8499
+          },
+          "expected_status": 200,
+          "expected_tool_result": {
+            "success": true,
+            "account_id": "ACC_101",
+            "confirmed_date": "2026-08-25",
+            "amount": 8499,
+            "message": "Promise to pay of ₹8,499 on 2026-08-25 recorded successfully."
+          }
+        },
+        {
+          "id": "TC_PTP_02",
+          "name": "Invalid Amount (Zero or Negative)",
+          "category": "Payment Arrangement",
+          "endpoint": "POST /webhook",
+          "tool": "log_promise_to_pay",
+          "input": {
+            "account_id": "ACC_101",
+            "ptp_date": "2026-08-25",
+            "amount": -500
+          },
+          "expected_status": 200,
+          "expected_tool_result": {
+            "success": false,
+            "error": "Invalid amount: amount must be a positive number."
+          }
+        }
+      ]
+    },
+    {
+      "suite_id": "SUITE_04",
+      "name": "Payment Link Generation (send_payment_link)",
+      "description": "Tests generation of dynamic payment checkout URLs across SMS, WhatsApp, and BOTH channels.",
+      "test_cases": [
+        {
+          "id": "TC_LINK_01",
+          "name": "SMS Payment Link Delivery",
+          "category": "Digital Delivery",
+          "endpoint": "POST /webhook",
+          "tool": "send_payment_link",
+          "input": {
+            "account_id": "ACC_101",
+            "channel": "SMS"
+          },
+          "expected_status": 200,
+          "expected_tool_result": {
+            "success": true,
+            "channel": "SMS",
+            "message": "Demo payment link prepared for SMS delivery."
+          }
+        },
+        {
+          "id": "TC_LINK_02",
+          "name": "WhatsApp Payment Link Delivery",
+          "category": "Digital Delivery",
+          "endpoint": "POST /webhook",
+          "tool": "send_payment_link",
+          "input": {
+            "account_id": "ACC_101",
+            "channel": "WhatsApp"
+          },
+          "expected_status": 200,
+          "expected_tool_result": {
+            "success": true,
+            "channel": "WHATSAPP",
+            "message": "Demo payment link prepared for WHATSAPP delivery."
+          }
+        },
+        {
+          "id": "TC_LINK_03",
+          "name": "Multi-Channel (BOTH) Delivery",
+          "category": "Digital Delivery",
+          "endpoint": "POST /webhook",
+          "tool": "send_payment_link",
+          "input": {
+            "account_id": "ACC_101",
+            "channel": "BOTH"
+          },
+          "expected_status": 200,
+          "expected_tool_result": {
+            "success": true,
+            "channel": "BOTH",
+            "message": "Demo payment link prepared for SMS and WhatsApp delivery."
+          }
+        }
+      ]
+    },
+    {
+      "suite_id": "SUITE_05",
+      "name": "Human Agent Escalation (escalate_to_agent)",
+      "description": "Tests routing of hardship cases, disputes, and specialist requests.",
+      "test_cases": [
+        {
+          "id": "TC_ESC_01",
+          "name": "Financial Hardship Escalation",
+          "category": "Escalation & Hardship",
+          "endpoint": "POST /webhook",
+          "tool": "escalate_to_agent",
+          "input": {
+            "account_id": "ACC_101",
+            "reason": "Customer reported job loss and requested loan restructuring."
+          },
+          "expected_status": 200,
+          "expected_tool_result": {
+            "success": true,
+            "account_id": "ACC_101",
+            "status": "QUEUED_FOR_AGENT_TRANSFER",
+            "message": "Call successfully escalated to a human supervisor/collections specialist."
+          }
+        }
+      ]
+    },
+    {
+      "suite_id": "SUITE_06",
+      "name": "Call Disposition Recording (mark_disposition)",
+      "description": "Verifies all 7 standardized call outcomes.",
+      "test_cases": [
+        {
+          "id": "TC_DISP_01",
+          "name": "PTP_AGREED Disposition",
+          "category": "Dispositions",
+          "endpoint": "POST /webhook",
+          "tool": "mark_disposition",
+          "input": {
+            "account_id": "ACC_101",
+            "status": "PTP_AGREED",
+            "notes": "Customer agreed to pay ₹8,499 on 2026-08-25."
+          },
+          "expected_status": 200,
+          "expected_tool_result": {
+            "success": true,
+            "status": "PTP_AGREED"
+          }
+        },
+        {
+          "id": "TC_DISP_02",
+          "name": "ALREADY_PAID Disposition",
+          "category": "Dispositions",
+          "endpoint": "POST /webhook",
+          "tool": "mark_disposition",
+          "input": {
+            "account_id": "ACC_101",
+            "status": "ALREADY_PAID",
+            "notes": "Customer claims payment made via netbanking yesterday."
+          },
+          "expected_status": 200,
+          "expected_tool_result": {
+            "success": true,
+            "status": "ALREADY_PAID"
+          }
+        },
+        {
+          "id": "TC_DISP_03",
+          "name": "DISPUTED Disposition",
+          "category": "Dispositions",
+          "endpoint": "POST /webhook",
+          "tool": "mark_disposition",
+          "input": {
+            "account_id": "ACC_101",
+            "status": "DISPUTED",
+            "notes": "Disputing late fee calculation."
+          },
+          "expected_status": 200,
+          "expected_tool_result": {
+            "success": true,
+            "status": "DISPUTED"
+          }
+        },
+        {
+          "id": "TC_DISP_04",
+          "name": "HARDSHIP_ESCALATED Disposition",
+          "category": "Dispositions",
+          "endpoint": "POST /webhook",
+          "tool": "mark_disposition",
+          "input": {
+            "account_id": "ACC_101",
+            "status": "HARDSHIP_ESCALATED",
+            "notes": "Medical emergency, transferred to agent."
+          },
+          "expected_status": 200,
+          "expected_tool_result": {
+            "success": true,
+            "status": "HARDSHIP_ESCALATED"
+          }
+        },
+        {
+          "id": "TC_DISP_05",
+          "name": "WRONG_PERSON Disposition",
+          "category": "Dispositions",
+          "endpoint": "POST /webhook",
+          "tool": "mark_disposition",
+          "input": {
+            "account_id": "ACC_101",
+            "status": "WRONG_PERSON",
+            "notes": "Call answered by wrong person."
+          },
+          "expected_status": 200,
+          "expected_tool_result": {
+            "success": true,
+            "status": "WRONG_PERSON"
+          }
+        },
+        {
+          "id": "TC_DISP_06",
+          "name": "DO_NOT_CALL Disposition",
+          "category": "Dispositions",
+          "endpoint": "POST /webhook",
+          "tool": "mark_disposition",
+          "input": {
+            "account_id": "ACC_101",
+            "status": "DO_NOT_CALL",
+            "notes": "Customer requested DNC."
+          },
+          "expected_status": 200,
+          "expected_tool_result": {
+            "success": true,
+            "status": "DO_NOT_CALL"
+          }
+        },
+        {
+          "id": "TC_DISP_07",
+          "name": "NO_RESPONSE Disposition",
+          "category": "Dispositions",
+          "endpoint": "POST /webhook",
+          "tool": "mark_disposition",
+          "input": {
+            "account_id": "ACC_101",
+            "status": "NO_RESPONSE",
+            "notes": "Verification failed twice."
+          },
+          "expected_status": 200,
+          "expected_tool_result": {
+            "success": true,
+            "status": "NO_RESPONSE"
+          }
+        }
+      ]
+    },
+    {
+      "suite_id": "SUITE_07",
+      "name": "Razorpay Test Mode Demo Payment Subsystem",
+      "description": "Tests HTML payment page, order creation, HMAC-SHA256 signature verification, and payment success page.",
+      "test_cases": [
+        {
+          "id": "TC_PAY_01",
+          "name": "Serve Checkout Page",
+          "category": "Demo Payment",
+          "endpoint": "GET /payment/DEMO-ACC101-TEST",
+          "expected_status": 200,
+          "contains_text": [
+            "Complete Your EMI Payment",
+            "₹8,499",
+            "checkout.razorpay.com/v1/checkout.js"
+          ]
+        },
+        {
+          "id": "TC_PAY_02",
+          "name": "Reject Invalid Signature Verification",
+          "category": "Demo Payment",
+          "endpoint": "POST /api/payment/DEMO-ACC101-TEST/verify",
+          "input": {
+            "razorpay_order_id": "order_123",
+            "razorpay_payment_id": "pay_123",
+            "razorpay_signature": "invalid_signature"
+          },
+          "expected_status": 400,
+          "expected_response": {
+            "success": false,
+            "error": "Payment verification failed. Invalid Razorpay signature."
+          }
+        },
+        {
+          "id": "TC_PAY_03",
+          "name": "Simulated Direct Payment Route",
+          "category": "Demo Payment",
+          "endpoint": "POST /payment/DEMO-ACC101-TEST/pay",
+          "expected_status": 200,
+          "expected_response": {
+            "success": true,
+            "status": "PAID",
+            "amount": 8499,
+            "currency": "INR",
+            "demo": true
+          }
+        },
+        {
+          "id": "TC_PAY_04",
+          "name": "JSON Payment Status API",
+          "category": "Demo Payment",
+          "endpoint": "GET /api/payment/DEMO-ACC101-TEST",
+          "expected_status": 200,
+          "expected_response": {
+            "success": true,
+            "payment_id": "DEMO-ACC101-TEST",
+            "status": "PAID",
+            "amount": 8499,
+            "currency": "INR",
+            "demo": true
+          }
+        }
+      ]
+    }
+  ]
+}

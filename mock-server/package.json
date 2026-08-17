@@ -5,7 +5,7 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "test": "node ../tests/run-all.js"
+    "test": "node ../tests/run_tests.js"
   },
   "keywords": [],
   "author": "",

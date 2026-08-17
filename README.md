@@ -277,33 +277,32 @@ node server.js
 ```
 The server starts on `http://localhost:3000`.
 
-### Step 3: Run the Automated Tests
+### Step 3: Run the Automated Evaluation Test Matrix
 ```bash
-node test.js
+cd mock-server
+npm test
 ```
-*Note: `npm test` also executes `node test.js`.*
+*Executes all test scenarios defined in `tests/test_cases.json`.*
 
 ---
 
 ## 10. Project Structure
 
 ```
-Kapture-collection-voicebot/
+kapture-collections-voicebot/
+├── README.md                   # Setup guide, design choices, debugging log, evaluation
 ├── docs/
-│   ├── HLD_Document.md                  # Comprehensive High-Level Design document
-│   └── System_Architecture.png          # System architecture visual diagram
-├── mock-server/
-│   ├── test/
-│   │   └── mock-server.test.js          # 30-assertion automated test suite
-│   ├── package.json                     # Node.js dependencies and script definitions
-│   ├── package-lock.json                # Locked dependency tree
-│   ├── server.js                        # Express server, Vapi webhook, and payment handlers
-│   └── test.js                          # Test runner entrypoint
+│   ├── HLD_Document.md          # Complete High-Level Design Document
+│   └── System_Architecture.png # Architecture flow diagram
 ├── vapi/
-│   ├── system_prompt.txt                # Maya conversational system prompt and state guidelines
-│   └── tool_definitions.json            # Vapi function schema definitions for all 5 tools
-├── .gitignore                           # Git ignore rules for node_modules, .env, and logs
-└── README.md                            # Project documentation
+│   ├── system_prompt.txt       # Production Vapi System Prompt
+│   └── tool_definitions.json   # Tool schemas registered in Vapi
+├── mock-server/
+│   ├── package.json            # Dependencies (express, body-parser, etc.)
+│   ├── server.js               # Node.js Express webhook implementation
+│   └── .env.example            # Environment variables placeholder
+└── tests/
+    └── test_cases.json         # Evaluation matrix and edge case scenarios
 ```
 
 ---
