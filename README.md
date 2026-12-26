@@ -1,4 +1,4 @@
-# Kapture Finance — Maya Collections Voicebot
+# Finance — Maya Voicebot
 
 An AI-powered voice collections assistant built for the Kapture Finance AI Delivery take-home assignment. The system integrates Vapi for conversational voice orchestration with a Node.js mock server that handles webhook tool execution, customer authentication, Promise-to-Pay logging, human escalation, call disposition recording, and Razorpay Test Mode demo payment workflows.
 
